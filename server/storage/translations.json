@@ -372,7 +372,12 @@
             "Który z wymienionych pojazdów masz prawo wyprzedzić kierując czterokołowcem lekkim na drodze za tym znakiem?": "Какой из перечисленных транспортных средств у вас есть право обогнать, управляя так называемым \"czterokołowcem\" лёгким на дороге за этим знаком?",
             "Inny czterokołowiec lekki": "Другой так называемый \"czterokołowiec\" лёгкий.",
             "Czterokołowiec lekki": "Лёгкий так называемый \"czterokołowiec\".",
-            "Jaka jest dopuszczalna prędkość czterokołowca na obszarze zabudowanym?": "Какова допустимая скорость для так называемого \"czterokołowca\" в населённом пункте?"
+            "Jaka jest dopuszczalna prędkość czterokołowca na obszarze zabudowanym?": "Какова допустимая скорость для так называемого \"czterokołowca\" в населённом пункте?",
+            "Prawo jazdy kat. B stwierdza posiadanie uprawnienia do kierowania motorowerem lub czterokołowcem lekkim": "Водительское удостоверение категории B подтверждает право управлять мопедом или лёгким так называемым \"czterokołowcem\".",
+            "Która z wymienionym kategorii uprawnia do kierowania czterokołowcem innym niż lekki?": "Какая из перечисленных категорий даёт право управлять так называемым \"czterokołowcem\", который не является лёгким?",
+            "Do kierowania czterokołowcem innym niż lekki uprawnia prawo jazdy kat B1": "Право управлять так называемым \"czterokołowcem\", который не является лёгким, даёт водительское удостоверение категории B1.",
+            "Prawo jazdy kategorii B1 uprawnia do kierowania trójkołowym lub czterokołowym pojazdem samochodowym o masie własnej nieprzekraczającej 550 kg, z wyjątkiem motocykla": "Водительское удостоверение категории B1 даёт право управлять трёхколёсным или четырёхколёсным транспортным средством с собственной массой не более 550 кг, за исключением мотоцикла.",
+            "Czy prawo jazdy kat. B uprawnia do kierowania motorowerem lub czterokołowcem lekkim?": "Даёт ли водительское удостоверение категории B право управлять мопедом или лёгким так называемым \"czterokołowcem\"?"
         },
         "jezdnia": {
             "Na drodze ekspresowej dwujezdniowej limit prędkości dla samochodu osobowego wynosi 120 km\/h": "На \"droga ekspresowa\" с двумя проезжими частями ограничение скорости для легкового автомобиля составляет 120 км\/ч.",
@@ -3919,7 +3924,6 @@
         "Zamierzasz skręcić w lewo. Czy w tej sytuacji wolno Ci przejechać przed pojazdem nadjeżdżającym z przeciwka?": "Вы собираетесь повернуть налево. Разрешено ли вам в этой ситуации проехать перед приближающимся встречным ТС?",
         "W przedstawionej sytuacji na najbliższym skrzyżowaniu zamierzasz jechać na wprost. Czy poruszasz się prawidłowym pasem ruchu?": "В представленной ситуации на ближайшем перекрестке вы собираетесь ехать прямо. Вы двигаетесь по правильной полосе движения?",
         "Czy w widocznej sytuacji konieczne jest włączenie kierunkowskazu w celu zasygnalizowania zmiany pasa ruchu?": "Необходимо ли в данной видимой ситуации включение указателя поворота для сигнализации о смене полосы движения?",
-        "Prawo jazdy kat. B stwierdza posiadanie uprawnienia do kierowania motorowerem lub czterokołowcem lekkim": "Водительское удостоверение категории B подтверждает право на управление мопедом или так называемым \"czterokołowcem\" лёгким.",
         "Skręcając w lewo należy ustąpić pierwszeństwa pojazdom nadjeżdżającym z przeciwka": "Поворачивая налево, необходимо уступить дорогу приближающимся встречным транспортным средствам.",
         "Stan układu hamulcowego ma bezpośredni wpływ na drogę hamowania": "Состояние тормозной системы имеет прямое влияние на длину тормозного пути.",
         "Linia pojedyncza ciągła oznacza zakaz przejeżdżania przez linię": "Одинарная сплошная линия означает запрет пересекать линию.",
@@ -3997,7 +4001,6 @@
         "Czy w tej sytuacji powinieneś liczyć się z wtargnięciem pieszego na jezdnię?": "Должны ли вы в этой ситуации считаться с тем, что пешеход может внезапно выйти на проезжую часть?",
         "Czy jadąc na wprost, masz obowiązek ustąpić pierwszeństwa pojazdowi nadjeżdżającemu z lewej strony?": "Едущий прямо, обязаны ли вы уступить дорогу ТС, приближающемуся слева?",
         "Co należy zrobić w przypadku poważnego zranienia przedramienia wywołującego krwotok?": "Что следует сделать в случае серьёзного ранения предплечья, вызывающего кровотечение?",
-        "Która z wymienionym kategorii uprawnia do kierowania czterokołowcem innym niż lekki?": "Какая из перечисленных категорий даёт право на управление так называемым \"czterokołowcem\" иным, чем лёгкий?",
         "Wyjeżdżając z łuku": "Покидая поворот.",
         "Odpowiednio wcześnie, tak aby uniknąć hamowania na łuku drogi": "Своевременно, чтобы избежать торможения на повороте дороги.",
         "Wjeżdżając w łuk": "Въезжая на изгиб.",
@@ -4028,7 +4031,6 @@
         "Miejsce zatrzymania wyznacza linia złożona z trójkątów": "Место остановки обозначает линия, состоящая из треугольников.",
         "Szczególna ostrożność jest potrzebna podczas omijania takiego pojazdu, w czasie wsiadania lub wysiadania osoby niepełnosprawnej": "Особая осторожность необходима во время объезда такого транспортного средства, когда осуществляется посадка или высадка инвалида.",
         "Kierujący pojazdem jest obowiązany w warunkach zmniejszonej przejrzystości powietrza poza obszarem zabudowanym podczas mgły dawać krótkotrwałe sygnały dźwiękowe w czasie wyprzedzania lub omijania": "Водитель транспортного средства обязан в условиях пониженной видимости в местности во время тумана подавать кратковременные звуковые сигналы во время обгона или объезда.",
-        "Do kierowania czterokołowcem innym niż lekki uprawnia prawo jazdy kat B1": "Для управления так называемым \"czterokołowcem\", отличным от лёгкого, разрешает водительское удостоверение категории B1.",
         "Ten znak wskazuje przejazd tranzytowy": "Этот знак указывает на транзитный проезд.",
         "Zatrzymałeś właśnie swój pojazd. Czy w związku ze znaczeniem nadawanego sygnału świetlnego zrobiłeś to we właściwym miejscu?": "Вы только что остановили свой транспортное средство. Сделали ли вы это в нужном месте, учитывая значение передаваемого светового сигнала?",
         "Wskazania sygnalizacji są ważniejsze od zasad ogólnych oraz znaków drogowych regulujących pierwszeństwem": "Указания светофора важнее общих правил и дорожных знаков, регулирующих преимущество.",
@@ -4164,7 +4166,6 @@
         "Przed wjazdem na krzyżowanie umieszczono znak \"ustąp pierwszeństwa\"": "Перед въездом на перекресток установлен знак \"уступи дорогу\".",
         "Kartę parkingową umieszcza się za przednią szybą pojazdu samochodowego, a jeśli pojazd nie posiada przedniej szyby - w widocznym miejscu w przedniej części pojazdu, w sposób eksponujący widoczne zabezpieczenia karty oraz umożliwiający odczytanie jej numeru i daty ważności": "Парковочную карту размещают за передним стеклом автомобиля, а если автомобиль не имеет переднего стекла - в видном месте в передней части автомобиля, таким образом, чтобы были видны защитные элементы карточки, а также чтобы можно было прочитать её номер и дату окончания действия.",
         "Zabrania się wyprzedzania pojazdu silnikowego jadącego po jezdni na skrzyżowaniu, z wyjątkiem skrzyżowania o ruchu okrężnym lub na którym ruch jest kierowany. Rower nie jest pojazdem silnikowym": "Запрещается обгонять моторное транспортное средство, движущееся по проезжей части на перекрестке, за исключением перекрестка с круговым движением или на котором движение регулируется. Велосипед не является моторным транспортным средством.",
-        "Prawo jazdy kategorii B1 uprawnia do kierowania trójkołowym lub czterokołowym pojazdem samochodowym o masie własnej nieprzekraczającej 550 kg, z wyjątkiem motocykla": "Водительское удостоверение категории B1 дает право управления трехколесным или так называемым \"czterokołowcem\" автомобильным транспортным средством с собственной массой не превышающей 550 кг, за исключением мотоцикла.",
         "Czy kierujący zespołem pojazdów, który zatrzymał się na środku tej jezdni, zachował się prawidłowo wobec kierującego pojazdem uprzywilejowanym straży pożarnej ?": "Соблюл ли водитель автопоезда правила, если остановился посреди проезжей части в отношении водителя привилегированного транспортного средства пожарной службы?",
         "Zamierzasz skręcić w prawo. Czy masz pierwszeństwo przed pojazdami jadącymi drogą poprzeczną?": "Вы намереваетесь повернуть направо. У вас есть преимущество перед ТС, движущимися по поперечной дороге?",
         "Czy w tej sytuacji bezpośrednio za pojazdem uprzywilejowanym dozwolone jest poruszanie się dowolnych pojazdów?": "Разрешено ли в этой ситуации движение любых транспортных средств непосредственно за привилегированным транспортным средством?",
@@ -4330,7 +4331,6 @@
         "Czy w tej sytuacji widoczny po prawej stronie jezdni zaparkowany pojazd, nieoznakowany kartą parkingową, podlega usunięciu z drogi na koszt jego właściciela?": "В этой ситуации подлежит ли удалению с дороги за счет его владельца видимый с правой стороны проезжей части припаркованный транспорт, не обозначенный парковочной картой?",
         "Czy kierujący pojazdami w sposób zgodny z obowiązującymi przepisami usunęli się z drogi przejazdu pojazdu uprzywilejowanego ?": "Убрали ли водители транспортных средств, в соответствии с действующими правилами, с дороги проезд транспортного средства с приоритетом?",
         "Czy wjeżdżając na to skrzyżowanie masz pierwszeństwo przed pojazdem z lewej strony?": "Въезжая на этот перекресток, у вас есть преимущество перед ТС слева?",
-        "Czy prawo jazdy kat. B uprawnia do kierowania motorowerem lub czterokołowcem lekkim?": "Дает ли водительское удостоверение категории B право управлять мопедом или так называемым \"czterokołowiec лёгким\"?",
         "Podczas cofania kierujący pojazdem jest obowiązany między innymi upewnić się, czy za pojazdem nie znajduje się przeszkoda; w razie trudności w osobistym upewnieniu się kierujący jest obowiązany zapewnić sobie pomoc innej osoby": "Во время движения задним ходом водитель транспортного средства обязан, среди прочего, убедиться, что за транспортным средством нет препятствий; в случае затруднений в личном убеждении водитель обязан обеспечить себе помощь другого лица.",
         "Niezwłocznie po zauważeniu krawędzi wyprzedzanego pojazdu w lusterku zewnętrznym": "Немедленно после того, как вы заметите край обгоняемого транспортного средства в наружном зеркале.",
         "Niezwłocznie po zauważeniu światła wyprzedzanego pojazdu w lusterku zewnętrznym": "Немедленно после того, как свет обгоняемого автомобиля будет замечен в наружном зеркале.",
@@ -4498,6 +4498,7 @@
         "Czy w przedstawionej sytuacji, na obszarze zabudowanym, wolno Ci wyprzedzić pojazd z jego prawej strony?": "Разрешено ли вам в показанной ситуации, в населенном пункте, обгонять транспортное средство справа?",
         "Czy podczas wyprzedzania jesteś zobowiązany zawsze zachować szczególną ostrożność?": "Обязаны ли вы всегда соблюдать особую осторожность при обгоне?",
         "Czy w tej sytuacji widząc pieszych idących po jezdni możesz użyć sygnału dźwiękowego ?": "В этой ситуации, увидев пешеходов, идущих по проезжей части, можете ли вы подать звуковой сигнал?",
-        "Czy w tej sytuacji masz obowiązek nie utrudnienia ruchu widocznemu po lewej stronie pieszemu?": "Обязаны ли вы в этой ситуации не затруднять движение пешеходу, которого видно слева?"
+        "Czy w tej sytuacji masz obowiązek nie utrudnienia ruchu widocznemu po lewej stronie pieszemu?": "Обязаны ли вы в этой ситуации не затруднять движение пешеходу, которого видно слева?",
+        "Czy w tej sytuacji masz prawo wjechać na torowisko nie mając pewności, czy po drugiej stronie przejazdu kolejowego jest miejsce do kontynuowania jazdy ?": "Имеете ли вы право в этой ситуации выехать на железнодорожные пути, не будучи уверенным, что по другую сторону железнодорожного переезда есть место для продолжения движения?"
     }
 }
