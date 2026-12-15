@@ -4,100 +4,72 @@
     const baseUrl = 'https://jazda.dobroedelo39.ru/'
     const signsImagesBasePath = 'https://raw.githubusercontent.com/pohape/polish-driving-exam-tests-in-russian/main/images/znaki/'
 
-    const regexRegistrationDate = /Konto zostało utworzone: (.*?)<\/p>/;
-    const switchAdditionalPlaceSelectors = [
-        '#learnings-list > div:nth-child(1) > div:nth-child(2)',
-        '#learning-check > div:nth-child(5)'
-    ]
+    // Дата - ключ списка избранного на сервере, поэтому в неё не должны попадать теги (<strong>)
+    const regexRegistrationDate = /Konto zostało utworzone:\s*(?:<[^>]+>\s*)*([^<]+?)\s*</;
 
-    const selectorLogout = "//a[@href='/wyloguj']"
+    // Компоненты сайта, которые рендерят содержимое внутри Shadow DOM
+    const shadowHostsSelector = 'quiz-app, learning-app';
+
+    // Помечает всё, что расширение добавляет внутрь элементов сайта
+    const ownNodeClass = 'pj-ext';
+
     const selectors = {
         "question": [
-            '#question-content',
-            '#report-question-content',
-            "#q-result-question",
-            "//div[contains(@class, 'container') and contains(@class, 'margin-bottom')]/div[1]/div[1]/div[not(contains(@class, 'toggle-switch'))][1]"
+            // страница отдельного вопроса
+            '.questions-page-v2__question',
+            // тест и отчёт по нему (<quiz-app>)
+            '.question-text',
+            // обучение: вопрос и результат ответа (<learning-app>)
+            '.learning-question-text',
+            '.learning-result-question-text'
         ],
         "others": [
-            "//div[@id='q-result-answers']/div[child::node()[self::text()]]",
-            '#a-answer',
-            '#b-answer',
-            '#c-answer',
-            '#report-explanation',
-            '#q-result-explanation',
-            '#learning-success-tr2 > td > div:not([class]):not([id])',
-            '#learning-failure-tr2 > td:first-child',
-            '#learning-failure-tr3 > td:first-child',
-            '#report-a-answer',
-            '#report-b-answer',
-            '#report-c-answer',
-            '#a0',
-            '#a1',
-            '#a2',
-            'div.col-md-6.col-lg-6 > div:not([class]):not([id])',
-            'div.panel-body.card-panel > div.card-body'
+            '.questions-page-v2__answer',
+            '.answer-option-text',
+            '.report-explanation-copy',
+            '.learning-answer-copy',
+            '.learning-result-answer-copy',
+            '.q-result-explanation:not(.learning-result-question) > div'
         ]
     };
 
-    let selectorsToRemove = [
-        {
-            selector: '.mail-us-wrapper',
-            deleteLevel: 0
-        },
-        {
-            selector: 'div.row > div.col-xs-12 > p',
-            deleteLevel: 1
-        },
-        {
-            selector: '.right-a.right-a-nl',
-            deleteLevel: 0
-        },
-        {
-            selector: '.google-auto-placed',
-            deleteLevel: 0
-        },
-        {
-            selector: 'iframe',
-            deleteLevel: 0
-        },
-        {
-            selector: 'div > .adsbygoogle',
-            deleteLevel: 1
-        },
-        {
-            selector: '.adsbygoogle',
-            deleteLevel: 0
-        },
-        {
-            selector: '.cc_banner-wrapper',
-            deleteLevel: 0
-        },
-        {
-            selector: '.google-revocation-link-placeholder',
-            deleteLevel: 0
-        },
-        {
-            selector: 'div.col-xs-12.society-like',
-            deleteLevel: 2
-        },
-        {
-            selector: '.top_header_area.hidden-xs',
-            deleteLevel: 0
-        },
-        {
-            selector: 'ol.test-list',
-            deleteLevel: 3
-        },
-        {
-            selector: 'div.text-center.version',
-            deleteLevel: 3
-        }
+    const imagesSelector = [
+        '.questions-page-v2__media img',
+        '.resource > img',
+        '.learning-resource-image',
+        '.learning-result-resource img'
+    ].join(', ');
+
+    // Реклама и мусор. Только точечные селекторы: общий "iframe" сломал бы reCAPTCHA при регистрации,
+    // а "a.google-anno" - это слова самого вопроса, их обрабатывает unwrapAdLinks()
+    const selectorsToRemove = [
+        // реклама Google
+        '.adsbygoogle',
+        '.google-auto-placed',
+        '.google-aiuf',
+        '.google-anno-sc',
+        '[id^="google-anno-sa"]',
+        'iframe[id^="aswift"]',
+        'iframe[src*="googlesyndication.com"]',
+        'iframe[src*="doubleclick.net"]',
+        // пустые места под рекламу
+        '.layout-ad-shell',
+        '.questions-page-v2__sidebar',
+        // контакты фирмы, Facebook, плашка о cookie
+        '.mail-us-wrapper',
+        '.society-like',
+        '.cc_banner-wrapper',
+        // рекламные тексты вокруг теста и обучения (кроме блока с приглашением войти)
+        '.mode-shell-v2__hero',
+        '.mode-shell-v2__intro-shell',
+        '.mode-shell-v2__content-shell:not(:has(.learning-login-callout))',
+        '.faq-v2'
     ];
 
     let registrationDate = null
-    let contentCache = {};
+    let contentCache = new WeakMap();
     let favoritesObject = {};
-    let switchIds = new Set();
+    let imagesWithFullscreen = new WeakSet();
 
     function simpleHash(str) {
         let hash = 0;
@@ -118,15 +90,7 @@
             'green'
         )
 
-        let xpathResult = document.evaluate(
-            selectorLogout,
-            document,
-            null,
-            XPathResult.FIRST_ORDERED_NODE_TYPE,
-            null
-        );
-
-        if (xpathResult.singleNodeValue) {
+        if (document.querySelector('[href*="/wyloguj"], [action*="/wyloguj"]')) {
             registrationDate = loadFromCacheRegistrationDate()
             console.log("The user is logged in. Registration date from the cache: " + registrationDate);
             favoritesObject = loadFavoritesFromCache()
@@ -160,31 +124,34 @@
     }
 
     function addMenuItem(menuTitle, menuLink, blink = true, color = 'red') {
-        const menu = document.getElementById('nav');
+        const menus = document.querySelectorAll('.site-header__desktop-links, .site-header__mobile-panel');
 
-        if (!menu) {
+        if (!menus.length) {
             console.error('Menu element not found');
             return;
         }
 
-        const newMenuItem = document.createElement('li');
-        const link = document.createElement('a');
+        menus.forEach(menu => {
+            const link = document.createElement('a');
+            const isMobile = menu.classList.contains('site-header__mobile-panel');
 
-        link.target = "_blank";
-        link.href = menuLink;
-        link.textContent = menuTitle;
+            link.className = isMobile ? 'site-header__mobile-link' : 'site-header__desktop-link';
+            link.target = "_blank";
+            link.href = menuLink;
+            link.textContent = menuTitle;
+            link.style.fontWeight = 'bold';
 
-        link.style.fontWeight = 'bold';
-        link.style.fontSize = '18px';
-        link.style.color = color;
-        link.style.textTransform = 'uppercase';
+            // Мобильное меню тёмное: там остаётся цвет ссылок самого сайта
+            if (!isMobile) {
+                link.style.color = color;
+            }
 
-        if (blink) {
-            link.style.animation = 'blink 1s step-start infinite';
-        }
+            if (blink) {
+                link.style.animation = 'blink 1s step-start infinite';
+            }
 
-        newMenuItem.appendChild(link);
-        menu.prepend(newMenuItem);
+            menu.prepend(link);
+        });
     }
 
     function createHint(mouseX, mouseY) {
@@ -286,8 +253,9 @@
         const emojiAdded = ' ⭐ ';
         const emojiNotAdded = ' ☆ ';
 
-        const match = window.location.href.match(/,(\d+)$/);
-        let questionId = match ? match[1] : null;
+        // Внутренний ID вопроса. Число в адресе (",o-1882") - это официальный номер, а не ID.
+        const questionIdElement = document.getElementById('qid');
+        let questionId = questionIdElement ? questionIdElement.textContent.trim() : null;
         let addedToFavorites = questionId ? localFavoritesFindQuestionId(questionId) : localFavoritesCheckText(text);
 
         const link = document.createElement('a');
@@ -416,46 +384,38 @@
     function setSwitchState(event = null) {
         let switchIsOn = event ? event.target.checked : loadFromCacheSwitchState();
 
-        switchIds.forEach(id => {
-            let switchElement = document.getElementById(id);
-
-            if (switchElement) {
-                switchElement.checked = switchIsOn
-            }
+        queryAll('.toggle-switch input').forEach(input => {
+            input.checked = switchIsOn;
         });
 
-        document.querySelectorAll('.translation').forEach(element => {
+        queryAll('.translation').forEach(element => {
             element.style.display = switchIsOn ? 'block' : 'none';
         });
 
         saveToCacheSwitchState(switchIsOn)
     }
 
-    function createAndInsertToggleSwitch(element, id) {
-        const div = document.createElement('div');
-        div.className = 'toggle-switch';
-        div.style.display = 'block';
+    function addToggleSwitch(element) {
+        if (element.querySelector(':scope > .toggle-switch')) {
+            return;
+        }
 
-        div.style.marginLeft = '0px';
-        div.style.marginRight = '5px';
-        div.style.marginTop = '5px';
-        div.style.marginBottom = '0px';
+        const label = document.createElement('label');
+        label.className = 'toggle-switch ' + ownNodeClass;
+        label.title = 'Показать или скрыть перевод';
 
         const input = document.createElement('input');
         input.type = 'checkbox';
-        input.id = id;
         input.hidden = true;
-        input.checked = loadFromCacheSwitchState()
-        switchIds.add(id);
+        input.checked = loadFromCacheSwitchState();
         input.addEventListener('change', setSwitchState);
 
-        const label = document.createElement('label');
-        label.setAttribute('for', id);
-        label.className = 'switch';
+        const slider = document.createElement('span');
+        slider.className = 'switch';
 
-        div.appendChild(input);
-        div.appendChild(label);
-        element.prepend(div);
+        label.appendChild(input);
+        label.appendChild(slider);
+        element.prepend(label);
     }
 
     function prepareTranslationElementAndAddToDom(category, element, translation, originalText) {
@@ -537,7 +497,8 @@
     }
 
     function loadFromCacheSwitchState() {
-        return localStorage.getItem('translation_switch_state') === '1';
+        // Пока пользователь ничего не выбрал, перевод включён
+        return localStorage.getItem('translation_switch_state') !== '0';
     }
 
     function saveToCacheRegistrationDate(registrationDate) {
@@ -595,134 +556,135 @@
         }
     }
 
-    function getElementWithTranslation(originalElement) {
-        let originalId = originalElement.id;
-        let clonedId = originalId + '-cloned';
-        let clonedContent = document.getElementById(clonedId);
+    // document и Shadow DOM компонентов сайта: обычный querySelectorAll внутрь них не заглядывает
+    function getRoots() {
+        const roots = [document];
 
-        if (!clonedContent) {
-            clonedContent = document.createElement(originalElement.tagName);
-            clonedContent.id = clonedId;
-            originalElement.parentNode.insertBefore(clonedContent, originalElement.nextSibling);
-
-            if (originalId.endsWith('-content') || originalId.endsWith('q-result-explanation') || originalId.endsWith('q-result-question')) {
-                originalElement.parentNode.insertBefore(document.createElement('br'), clonedContent);
+        document.querySelectorAll(shadowHostsSelector).forEach(host => {
+            if (host.shadowRoot) {
+                roots.push(host.shadowRoot);
             }
+        });
 
-            originalElement.parentNode.insertBefore(document.createElement('br'), clonedContent.nextSibling);
-        }
-
-        return clonedContent
+        return roots;
     }
 
-    function processSwitch(selector) {
-        let id = 'toggle-switch-' + selector.length
-        let switchElement = document.getElementById(id);
+    function queryAll(selector) {
+        return getRoots().flatMap(root => Array.from(root.querySelectorAll(selector)));
+    }
 
-        if (!switchElement) {
-            let element;
+    function getOriginalText(element) {
+        const clone = element.cloneNode(true);
+        clone.querySelectorAll('.' + ownNodeClass).forEach(node => node.remove());
 
-            if (selector.startsWith('/')) {
-                const xpathResult = document.evaluate(
-                    selector,
-                    document,
-                    null,
-                    XPathResult.ORDERED_NODE_SNAPSHOT_TYPE,
-                    null
-                );
+        return clone.innerHTML.replace(/<\/?[^>]+(>|$)/g, '').replace(/\s+/g, ' ').trim();
+    }
 
-                if (xpathResult.snapshotLength > 0) {
-                    element = xpathResult.snapshotItem(0);
-                }
-            } else {
-                element = document.querySelector(selector);
+    function processElement(element, category) {
+        const cached = contentCache.get(element);
+
+        // Страница вопроса статична: если текст изменился, это вставка рекламы, а не новый вопрос
+        const isStatic = element.matches('.questions-page-v2__question, .questions-page-v2__answer');
+        const originalText = cached && isStatic ? cached.text : getOriginalText(element);
+
+        if (category === 'question' && originalText !== '') {
+            addToggleSwitch(element);
+        }
+
+        if (cached && cached.text === originalText && (!cached.box || cached.box.parentNode === element)) {
+            return;
+        }
+
+        if (cached && cached.box) {
+            cached.box.remove();
+        }
+
+        const state = {text: originalText, box: null};
+        contentCache.set(element, state);
+
+        if (originalText === '') {
+            return;
+        }
+
+        translateText(originalText, function (translatedText) {
+            // Пока ждали ответ, сайт мог показать в этом же элементе другой вопрос
+            if (contentCache.get(element) !== state) {
+                return;
             }
 
-            if (element) {
-                createAndInsertToggleSwitch(element, id);
+            // Ответы вроде "TAK" и числа сервер возвращает без изменений
+            if (category !== 'question' && translatedText === originalText) {
+                return;
             }
+
+            // Добавляем строго в конец: компоненты сайта (Lit) обновляют свой текст в начале элемента
+            state.box = document.createElement('div');
+            state.box.className = ownNodeClass;
+            element.appendChild(state.box);
+            prepareTranslationElementAndAddToDom(category, state.box, translatedText, originalText);
+        });
+    }
+
+    function processTranslations() {
+        for (let category in selectors) {
+            queryAll(selectors[category].join(', ')).forEach(element => processElement(element, category));
         }
     }
 
-    function processSelector(selector, category) {
-        try {
-            if (selector.startsWith('/')) {
-                const result = document.evaluate(
-                    selector,
-                    document,
-                    null,
-                    XPathResult.ORDERED_NODE_SNAPSHOT_TYPE,
-                    null
-                );
+    function acceptConsent() {
+        const consentButton = document.querySelector('button.fc-button.fc-cta-consent.fc-primary-button');
 
-                for (let i = 0; i < result.snapshotLength; i++) {
-                    const element = result.snapshotItem(i);
-
-                    if (element) {
-                        processElement(element, selector, category);
-                    }
-                }
-            } else {
-                document.querySelectorAll(selector).forEach(element => {
-                    processElement(element, selector, category);
-                });
-            }
-        } catch (error) {
-            console.error('Error processing selector:', selector, 'Error:', error);
+        if (consentButton && !consentButton.classList.contains('clicked')) {
+            consentButton.classList.add('clicked');
+            consentButton.click();
         }
     }
 
-    function processElement(element, selector, category) {
-        if (!element.id) {
-            element.id = 'random-' + Math.floor(Math.random() * 1000000);
-        }
+    function improveMedia() {
+        queryAll('video').forEach(video => {
+            video.controls = true;
+        });
 
-        let id = element.id;
-
-        if (!id.includes('-cloned')) {
-            let originalTextWithNoTranslate = element.innerHTML.replace(/<translation>.*?<\/translation>/g, '').replace(/<\/?[^>]+(>|$)/g, '').trim();
-
-            if (originalTextWithNoTranslate !== '' && originalTextWithNoTranslate !== contentCache[id]) {
-                contentCache[id] = originalTextWithNoTranslate;
-
-                if (id && id.endsWith('-answer')) {
-                    translateText(originalTextWithNoTranslate, function (translatedText) {
-                        element.innerHTML = originalTextWithNoTranslate + '<translation><br /><b></b><br /><br /></translation>';
-                        const translationElement = element.querySelector('b');
-                        prepareTranslationElementAndAddToDom(
-                            category,
-                            translationElement,
-                            translatedText,
-                            originalTextWithNoTranslate
-                        );
-                    });
-                } else if (selector.includes('page_title')) {
-                    translateText(originalTextWithNoTranslate, function (translatedText) {
-                        element.innerHTML = originalTextWithNoTranslate + '<translation><br /></translation>';
-                        const translationElement = element.querySelector('translation');
-                        prepareTranslationElementAndAddToDom(
-                            category,
-                            translationElement,
-                            translatedText,
-                            originalTextWithNoTranslate
-                        );
-                    });
-                } else {
-                    let clonedContent = getElementWithTranslation(element);
-                    clonedContent.style.display = 'none';
-
-                    translateText(originalTextWithNoTranslate, function (translatedText) {
-                        clonedContent.innerHTML = '';
-                        prepareTranslationElementAndAddToDom(
-                            category,
-                            clonedContent,
-                            translatedText,
-                            originalTextWithNoTranslate
-                        );
-                    });
-                }
+        queryAll(imagesSelector).forEach(image => {
+            if (!imagesWithFullscreen.has(image)) {
+                imagesWithFullscreen.add(image);
+                image.addEventListener('click', () => image.requestFullscreen());
             }
-        }
+        });
+    }
+
+    // Google превращает слова в тексте вопросов в рекламные ссылки: возвращаем обычный текст
+    function unwrapAdLinks() {
+        document.querySelectorAll('a.google-anno').forEach(link => {
+            const parent = link.parentNode;
+            const word = link.querySelector('.google-anno-t') || link;
+            link.replaceWith(word.textContent);
+            parent.normalize();
+        });
+    }
+
+    // Плашка "Jak są używane Twoje dane": div без id и классов, опознаётся только по содержимому Shadow DOM
+    function removePrivacyNotice() {
+        document.querySelectorAll('body > div:not([id]):not([class])').forEach(element => {
+            if (element.shadowRoot && element.shadowRoot.querySelector('#ft-floating-toolbar')) {
+                element.remove();
+            }
+        });
+    }
+
+    function removeAds() {
+        document.querySelectorAll(selectorsToRemove.join(', ')).forEach(element => element.remove());
+    }
+
+    function addStyles() {
+        getRoots().forEach(root => {
+            if (!root.querySelector('#pj-ext-style')) {
+                const style = document.createElement('style');
+                style.id = 'pj-ext-style';
+                style.textContent = styles;
+                (root.head || root).appendChild(style);
+            }
+        });
     }
 
     function setFavorites(result) {
@@ -783,90 +745,22 @@
         document.body.insertBefore(container2, document.querySelector('body > footer'));
     }
 
-    loadRegistrationDateAndFavorites()
-    let emptyRemoved = false;
-
-    setInterval(function () {
-        for (let category in selectors) {
-            selectors[category].forEach(selector => processSelector(selector, category));
-        }
-
-        switchAdditionalPlaceSelectors.concat(selectors['question']).forEach(selector => processSwitch(selector));
-        const consentButton = document.querySelector('button.fc-button.fc-cta-consent.fc-primary-button');
-
-        if (consentButton && !consentButton.classList.contains('clicked')) {
-            consentButton.classList.add('clicked');
-            consentButton.click();
-        }
-
-        let videoElement = document.getElementById('video');
-
-        if (videoElement) {
-            videoElement.controls = true;
-        }
-
-        let imgElement = document.querySelector('img.img-responsive');
-
-        imgElement.addEventListener('click', function () {
-            if (imgElement.requestFullscreen) {
-                imgElement.requestFullscreen();
-            } else if (imgElement.mozRequestFullScreen) {
-                imgElement.mozRequestFullScreen();
-            } else if (imgElement.webkitRequestFullscreen) {
-                imgElement.webkitRequestFullscreen();
-            } else if (imgElement.msRequestFullscreen) {
-                imgElement.msRequestFullscreen();
-            }
-        });
-
-        selectorsToRemove.forEach(function (item) {
-            let elements = document.querySelectorAll(item.selector);
-
-            elements.forEach(function (element) {
-                let elementToRemove = element;
-
-                for (let i = 0; i < item.deleteLevel; i++) {
-                    if (elementToRemove.parentNode) {
-                        elementToRemove = elementToRemove.parentNode;
-                    } else {
-                        break;
-                    }
-                }
-
-                if (elementToRemove && elementToRemove.parentNode) {
-                    elementToRemove.parentNode.removeChild(elementToRemove);
-                }
-            });
-        });
-
-        if (!emptyRemoved) {
-            let elementToRemove = document.querySelector('section.breadcumb_area + *');
-
-            if (elementToRemove) {
-                elementToRemove.parentNode.removeChild(elementToRemove);
-                emptyRemoved = true;
-            }
-        }
-    }, 100);
-
-    let style = document.createElement('style');
-    style.type = 'text/css';
-
-    style.innerHTML = `
+    const styles = `
+    ${selectorsToRemove.join(', ')} {
+        display: none !important;
+    }
+    .questions-page-v2__layout {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
     @keyframes blink {
         50% { opacity: 0; }
     }
-    .breadcumb_area {
-        height: 170px !important;
-    }
-    .breadcumb_section {
-        margin-top: 33px !important;
-    }
     .toggle-switch {
       position: relative;
-      display: inline-block;
+      display: block;
       width: 60px;
       height: 34px;
+      margin: 5px 5px 5px 0;
     }
     .switch {
       position: absolute;
@@ -897,5 +791,26 @@
       transform: translateX(26px);
     }`;
 
-    document.head.appendChild(style);
+    loadRegistrationDateAndFavorites()
+
+    const steps = [
+        addStyles,
+        removeAds,
+        unwrapAdLinks,
+        removePrivacyNotice,
+        processTranslations,
+        acceptConsent,
+        improveMedia
+    ];
+
+    setInterval(function () {
+        // Сбой одного шага (например, после смены вёрстки) не должен ломать остальные
+        steps.forEach(step => {
+            try {
+                step();
+            } catch (error) {
+                console.error('Error in ' + step.name + ':', error);
+            }
+        });
+    }, 100);
 })();
