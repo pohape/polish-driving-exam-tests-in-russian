@@ -166,17 +166,19 @@ class Translator extends Base
 
     private function saveToTranslations(string $original, string $translation, $type)
     {
-        $translations = $this->removeTranslation($original);
+        $this->exclusively(function () use ($original, $translation, $type) {
+            $translations = $this->removeTranslation($original);
 
-        if ($type == self::CORRECT) {
-            $translations['approved']['others'][$original] = $translation;
-        } elseif ($type == self::INCORRECT) {
-            $translations['incorrect'][$original] = $translation;
-        } else {
-            $translations['not_approved'][$original] = $translation;
-        }
+            if ($type == self::CORRECT) {
+                $translations['approved']['others'][$original] = $translation;
+            } elseif ($type == self::INCORRECT) {
+                $translations['incorrect'][$original] = $translation;
+            } else {
+                $translations['not_approved'][$original] = $translation;
+            }
 
-        $this->save($translations);
+            $this->save($translations);
+        });
     }
 
     private static function replaceRoadSignCyrillicCodes($text)
