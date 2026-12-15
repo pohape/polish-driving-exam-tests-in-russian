@@ -33,6 +33,25 @@
         ]
     };
 
+    // Надписи страницы обучения и блока статистики: перевод показываем без тумблера, звезды и 👍/👎
+    const interfaceSelector = [
+        '.learning-sections-grid__title',
+        '.learning-section-card__heading',
+        '.learning-section-card__content',
+        '.learning-section-card__action',
+        '.learning-section-card__toggle',
+        '.learning-section-card__status',
+        '.learning-section-card__reset',
+        '.knowledge-heading strong',
+        '.knowledge-copy',
+        '.knowledge-ring-label',
+        '.knowledge-stat-label',
+        '.knowledge-stat-value',
+        '.knowledge-cta',
+        '.mode-shell-v2__category-switcher-title',
+        '.mode-shell-v2__category-switcher-lead'
+    ].join(', ');
+
     const imagesSelector = [
         '.questions-page-v2__media img',
         '.resource > img',
@@ -196,7 +215,7 @@
         return hintDiv;
     }
 
-    function makeHttpRequest(endpoint, data, callback) {
+    function makeHttpRequest(endpoint, data, callback, onError = () => {}) {
         const url = baseUrl + endpoint;
         const requestData = {
             action: 'makeHttpRequest',
@@ -211,6 +230,7 @@
                 callback(response.data);
             } else {
                 console.error('Error:', response.error);
+                onError();
             }
         });
     }
@@ -237,9 +257,31 @@
     function createLikeOrDislikeEmojiLink(span, onClickHandler, itIsLike = true) {
         const link = document.createElement('a');
         link.href = '#';
+        link.className = 'pj-icon-link';
         link.innerHTML = itIsLike ? ' 👍' : ' 👎';
+
+        let hintElement = null;
+        const hideHint = () => {
+            if (hintElement) {
+                hintElement.remove();
+                hintElement = null;
+            }
+        };
+
+        link.onmouseenter = (e) => {
+            hideHint();
+            hintElement = createTextHint(
+                itIsLike ? 'Пометить перевод как качественный' : 'Пометить перевод как некачественный',
+                e.clientX + 10,
+                e.clientY + 10
+            );
+        };
+        link.onmouseleave = hideHint;
+
         link.onclick = (e) => {
             e.preventDefault();
+            // После клика ссылка исчезает, и mouseleave уже не сработает
+            hideHint();
             span.innerHTML = ' ✅';
             onClickHandler();
         };
@@ -259,6 +301,7 @@
         let addedToFavorites = questionId ? localFavoritesFindQuestionId(questionId) : localFavoritesCheckText(text);
 
         const link = document.createElement('a');
+        link.className = 'pj-icon-link pj-star';
         let hintText
 
         if (registrationDate) {
@@ -537,23 +580,40 @@
         return favoritesFromCache;
     }
 
+    // Одинаковые надписи на странице ("START" в каждом разделе) ждут один общий запрос
+    const pendingTranslations = new Map();
+
     function translateText(text, callback) {
-        let cachedTranslation = loadTranslateFromCache(text);
+        const cachedTranslation = loadTranslateFromCache(text);
 
         if (cachedTranslation !== null) {
             callback(cachedTranslation);
-        } else {
-            makeHttpRequest('translations/get', {text: text}, function (result) {
-                if (result.translation && result.translation.trim() !== '') {
-                    saveTranslateToCache(text, result.translation);
-                    saveToCacheEmojiFlag(result.translation, !result.approved);
-                    callback(result.translation);
-                } else {
-                    console.log('Invalid translation received for: ' + text);
-                    callback('Ошибка: не получилось перевести.', false);
-                }
-            });
+            return;
         }
+
+        if (pendingTranslations.has(text)) {
+            pendingTranslations.get(text).push(callback);
+            return;
+        }
+
+        pendingTranslations.set(text, [callback]);
+
+        const finish = (...result) => {
+            const callbacks = pendingTranslations.get(text);
+            pendingTranslations.delete(text);
+            callbacks.forEach(waiting => waiting(...result));
+        };
+
+        makeHttpRequest('translations/get', {text: text}, function (result) {
+            if (result.translation && result.translation.trim() !== '') {
+                saveTranslateToCache(text, result.translation);
+                saveToCacheEmojiFlag(result.translation, !result.approved);
+                finish(result.translation);
+            } else {
+                console.log('Invalid translation received for: ' + text);
+                finish('Ошибка: не получилось перевести.', false);
+            }
+        }, () => pendingTranslations.delete(text));
     }
 
     // document и Shadow DOM компонентов сайта: обычный querySelectorAll внутрь них не заглядывает
@@ -631,11 +691,95 @@
         }
     }
 
+    function translateInterface() {
+        document.querySelectorAll(interfaceSelector).forEach(element => {
+            const text = [...element.childNodes]
+                .filter(node => !(node.classList && node.classList.contains(ownNodeClass)))
+                .map(node => node.textContent)
+                .join('')
+                .replace(/\s+/g, ' ')
+                .trim();
+            const cached = contentCache.get(element);
+
+            if (cached && cached.text === text && (!cached.box || cached.box.parentNode === element)) {
+                return;
+            }
+
+            if (cached && cached.box) {
+                cached.box.remove();
+            }
+
+            const state = {text: text, box: null};
+            contentCache.set(element, state);
+
+            // Нет букв: это счётчик, переводить нечего
+            if (!/\p{L}/u.test(text)) {
+                return;
+            }
+
+            // Числа меняются у каждого раздела, поэтому на сервере лежит один шаблон с {n}
+            const numbers = [];
+            const template = element.matches('.learning-section-card__heading, .learning-section-card__status')
+                ? text.replace(/\d+(?:[.,]\d+)?/g, number => {
+                    numbers.push(number);
+                    return '{n}';
+                })
+                : text;
+
+            translateText(template, (translation, success = true) => {
+                if (contentCache.get(element) !== state || !success || translation === template) {
+                    return;
+                }
+
+                state.box = document.createElement('span');
+                state.box.className = ownNodeClass + ' pj-ui';
+                state.box.textContent = translation.replace(/\{n\}/g, () => numbers.shift() ?? '');
+                element.appendChild(state.box);
+            });
+        });
+    }
+
+    const switchToPolishNotices = {
+        en: {
+            text: 'You have an extension installed that translates driving theory questions into Russian and helps you study them. To use it, switch the site to Polish.',
+            link: 'Switch to Polish'
+        },
+        uk: {
+            text: 'У вас встановлено розширення, яке перекладає питання з ПДР російською та допомагає їх вивчати. Щоб ним скористатися, перемкніть сайт на польську мову.',
+            link: 'Перейти на польську'
+        }
+    };
+
+    function addSwitchToPolishNotice() {
+        const header = document.querySelector('.site-header');
+
+        if (!header || header.querySelector('.pj-notice')) {
+            return;
+        }
+
+        const {text, link} = switchToPolishNotices[foreignLanguage];
+        const notice = document.createElement('div');
+        notice.className = ownNodeClass + ' pj-notice';
+        notice.append(text + ' ');
+
+        // Ссылка с флага в шапке ведёт на эту же страницу на польском
+        const flagLink = document.querySelector('.site-header__languages a[hreflang="pl"]');
+        const button = document.createElement('a');
+        button.href = flagLink ? flagLink.href : '/';
+        button.textContent = link;
+        notice.appendChild(button);
+
+        header.prepend(notice);
+    }
+
+    let lastConsentClick = 0;
+
     function acceptConsent() {
         const consentButton = document.querySelector('button.fc-button.fc-cta-consent.fc-primary-button');
 
-        if (consentButton && !consentButton.classList.contains('clicked')) {
-            consentButton.classList.add('clicked');
+        // Первый клик может случиться раньше, чем Google подключит обработчик, поэтому повторяем
+        if (consentButton && Date.now() - lastConsentClick > 1000) {
+            lastConsentClick = Date.now();
             consentButton.click();
         }
     }
@@ -752,6 +896,61 @@
     .questions-page-v2__layout {
         grid-template-columns: minmax(0, 1fr) !important;
     }
+    /* Внутри Shadow DOM стили сайта для ссылок не действуют, поэтому задаём свои */
+    a.pj-icon-link, a.pj-icon-link:hover, a.pj-icon-link:focus {
+        text-decoration: none !important;
+    }
+    a.pj-star, a.pj-star:visited {
+        color: #f5a623 !important;
+    }
+    /* Клик по переводу на кнопке должен попадать в саму кнопку */
+    .pj-ui {
+        display: block;
+        pointer-events: none;
+        margin-top: 2px;
+        font-size: 0.88em;
+        font-weight: 400;
+        line-height: 1.35;
+        letter-spacing: normal;
+        text-transform: none;
+        opacity: 0.8;
+    }
+    .learning-section-card__action:has(.pj-ui) {
+        height: auto !important;
+        padding-top: 7px !important;
+        padding-bottom: 7px !important;
+        line-height: 1.3 !important;
+    }
+    .learning-section-card__action .pj-ui {
+        margin-top: 0;
+        opacity: 0.95;
+    }
+    .knowledge-cta:has(.pj-ui) {
+        flex-direction: column !important;
+    }
+    .learning-section-card__toggle .pj-ui {
+        padding-left: 23px;
+    }
+    .pj-notice {
+        padding: 10px 20px;
+        background: #fff3cd;
+        border-bottom: 2px solid #f5a623;
+        color: #3d2f00;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.5;
+        text-align: center;
+    }
+    .pj-notice a {
+        display: inline-block;
+        margin-left: 8px;
+        padding: 3px 14px;
+        border-radius: 14px;
+        background: #2b3a5c;
+        color: #fff !important;
+        text-decoration: none !important;
+        white-space: nowrap;
+    }
     @keyframes blink {
         50% { opacity: 0; }
     }
@@ -791,17 +990,32 @@
       transform: translateX(26px);
     }`;
 
-    loadRegistrationDateAndFavorites()
+    // Английская и украинская версии сайта: только убираем рекламу и предлагаем перейти на польскую.
+    // Смотрим на адрес, а не на <html lang>: его меняет встроенный переводчик Chrome
+    const foreignLanguage = (location.pathname.match(/^\/(en|uk)(\/|$)/) || [])[1];
 
-    const steps = [
+    const steps = foreignLanguage ? [
+        addStyles,
+        removeAds,
+        unwrapAdLinks,
+        removePrivacyNotice,
+        addSwitchToPolishNotice,
+        acceptConsent,
+        improveMedia
+    ] : [
         addStyles,
         removeAds,
         unwrapAdLinks,
         removePrivacyNotice,
         processTranslations,
+        translateInterface,
         acceptConsent,
         improveMedia
     ];
+
+    if (!foreignLanguage) {
+        loadRegistrationDateAndFavorites()
+    }
 
     setInterval(function () {
         // Сбой одного шага (например, после смены вёрстки) не должен ломать остальные

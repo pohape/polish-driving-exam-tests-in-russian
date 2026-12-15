@@ -32,10 +32,12 @@ class Translator extends Base
         $apiKey = $keys[array_rand($keys)];
 
         $prompt = 'Фрагмент для перевода: "' . $userData . '"';
-        $model = getenv('OPENAI_MODEL') ?: env('OPENAI_MODEL') ?: 'gpt-5.4-mini';
+        $model = getenv('OPENAI_MODEL') ?: env('OPENAI_MODEL') ?: 'gpt-6-luna';
+        $reasoningEffort = getenv('OPENAI_REASONING_EFFORT') ?: env('OPENAI_REASONING_EFFORT') ?: 'low';
         $maxCompletionTokens = getenv('OPENAI_MAX_COMPLETION_TOKENS') ?: env('OPENAI_MAX_COMPLETION_TOKENS');
         $data = [
             'model' => $model,
+            'reasoning_effort' => $reasoningEffort,
             'messages' => [
                 ['role' => 'system', 'content' => $systemMessage],
                 ['role' => 'user', 'content' => $prompt]
