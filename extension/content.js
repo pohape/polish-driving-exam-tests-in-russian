@@ -101,6 +101,10 @@
         return Math.abs(hash).toString();
     }
 
+    function isLoggedIn() {
+        return document.querySelector('[href*="/wyloguj"], [action*="/wyloguj"]') !== null;
+    }
+
     function loadRegistrationDateAndFavorites() {
         addMenuItem(
             'О ПРОЕКТЕ',
@@ -109,7 +113,7 @@
             'green'
         )
 
-        if (document.querySelector('[href*="/wyloguj"], [action*="/wyloguj"]')) {
+        if (isLoggedIn()) {
             registrationDate = loadFromCacheRegistrationDate()
             console.log("The user is logged in. Registration date from the cache: " + registrationDate);
             favoritesObject = loadFavoritesFromCache()
@@ -757,16 +761,31 @@
             return;
         }
 
+        // Ссылка с флага в шапке ведёт на эту же страницу на польском
+        const flagLink = document.querySelector('.site-header__languages a[hreflang="pl"]');
         const {text, link} = switchToPolishNotices[foreignLanguage];
+        addNotice(header, text, link, flagLink ? flagLink.href : '/');
+    }
+
+    // Обучение на сайте работает только после входа
+    function addLoginNotice() {
+        const header = document.querySelector('.site-header');
+
+        if (!header || !/^\/prawo-jazdy\/nauka\/?$/.test(location.pathname) || isLoggedIn() || header.querySelector('.pj-notice')) {
+            return;
+        }
+
+        addNotice(header, 'Чтобы заниматься с расширением, войдите в свой аккаунт на teoria.pl.', 'Войти', '/zaloguj');
+    }
+
+    function addNotice(header, text, linkText, url) {
         const notice = document.createElement('div');
         notice.className = ownNodeClass + ' pj-notice';
         notice.append(text + ' ');
 
-        // Ссылка с флага в шапке ведёт на эту же страницу на польском
-        const flagLink = document.querySelector('.site-header__languages a[hreflang="pl"]');
         const button = document.createElement('a');
-        button.href = flagLink ? flagLink.href : '/';
-        button.textContent = link;
+        button.href = url;
+        button.textContent = linkText;
         notice.appendChild(button);
 
         header.prepend(notice);
@@ -1009,6 +1028,7 @@
         removePrivacyNotice,
         processTranslations,
         translateInterface,
+        addLoginNotice,
         acceptConsent,
         improveMedia
     ];
