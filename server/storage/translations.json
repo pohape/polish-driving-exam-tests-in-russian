@@ -15,7 +15,6 @@
         "Czy masz prawo ruszyć, gdy piesi wejdą na chodnik?": "Имеете ли вы право двигаться, когда пешеходы выходят на тротуар?",
         "Policjant zatrzyma prawo jazdy za pokwitowaniem gdy upłynął jego termin ważności": "Полицейский временно изъял водительское удостоверение с выдачей свидетельства о временном изъятии, когда истек его срок действия.",
         "Obowiązek korzystania z pasów bezpieczeństwa nie dotyczy między innymi kobiety w widocznej ciąży i osoby przewożonej na wózku inwalidzkim": "Обязанность использовать ремни безопасности не касается, среди прочего, женщины в видимой беременности и лица, перевозимого на инвалидной коляске.",
-        "Trzeba wrócić na prawy pas po upewnieniu się, że nie utrudni się ruchu kierującemu pojazdem wyprzedzanym": "Нужно вернуться на правую полосу, убедившись, что не затруднят движение водителю обгоняемого транспортного средства.",
         "Czy w warunkach znacznego zmniejszenia prędkości na jezdni kierujący pojazdem nr 3 ma obowiązek umożliwić kierującemu pojazdem nr 2 zmianę pasa ruchu?": "В условиях значительного снижения скорости на проезжей части обязан ли водитель транспортного средства № 3 разрешить водителю транспортного средства № 2 менять полосу движения?"
     },
     "approved": {
@@ -3777,9 +3776,7 @@
     },
     "not_approved": {
         "Czy w tej sytuacji podczas wyprzedzania wolno Ci wjechać pomiędzy jadące w kolumnie rowery?": "В этой ситуации вам разрешено въезжать между велосипедами, идущими в колонне, во время обгона?",
-        "Czy w tej sytuacji następnym sygnałem będzie sygnał czerwony?": "Будет ли следующий сигнал красным в этой ситуации?",
         "Czy sygnał świetlny nad Twoim pasem ruchu zezwala na skręt w lewo?": "Разрешает ли световой сигнал над вашей полосой движения Левый поворот?",
-        "Czy masz prawo zaparkować w tym miejscu na moście?": "Вы имеете право припарковаться в этом месте на мосту?",
         "Czy na tak oznakowanej drodze wolno Ci zawrócić?": "Можно ли на такой обозначенной дороге развернуться?",
         "Wkrótce": "Вскоре",
         "Kierujący pojazdem jest obowiązany zachować szczególną ostrożność w czasie jazdy w warunkach zmniejszonej przejrzystości powietrza, spowodowanej mgłą, opadami atmosferycznymi lub innymi przyczynami": "Водитель транспортного средства обязан проявлять особую осторожность при движении в условиях пониженной прозрачности воздуха, вызванной туманом, осадками или другими причинами.",
@@ -4729,6 +4726,32 @@
         "Владение недвижимостью в Каско": "Владение недвижимостью в Каско.",
         "В связи с недостатком высоты в Каско": "В связи с недостатком высоты в Каско.",
         "Submitting the vehicle to regular technical inspections": "Представление транспортного средства на регулярные технические осмотры.",
-        "Concluding the accident insurance": "«Заключение страхования от несчастных случаев.»"
+        "Concluding the accident insurance": "«Заключение страхования от несчастных случаев.»",
+        "Czy w tej sytuacji, dojeżdżając jezdnią dwukierunkową do wierzchołka wzniesienia, wolno Ci wyprzedzić ten motocykl ?": "Разрешено ли Вам в этой ситуации, подъезжая по проезжей части с двусторонним движением к вершине подъема, обогнать этот мотоцикл?",
+        "Czy w tej sytuacji przed podjęciem decyzji o wyprzedzaniu, niezbędne jest upewnienie się o możliwości wykonania manewru między innymi poprzez spojrzenie w lewe zewnętrzne lusterko pojazdu ?": "Обязательно ли в данной ситуации перед принятием решения об обгоне убедиться в возможности выполнения манёвра, в том числе посмотрев в левое наружное зеркало автомобиля?",
+        "Tak ,ale wyłącznie po zmroku": "Да, но исключительно после наступления темноты.",
+        "Tak, wskaźnikiem jest możliwość obserwacji znaków drogowych": "Да, показателем является возможность наблюдения дорожных знаков.",
+        "Czy prędkość pojazdu powinna być dostosowana do widoczności drogi ?": "Должна ли скорость транспортного средства быть адаптирована к видимости дороги?",
+        "Tak, jadę na tyle szybko na ile mam zapewnioną pełną widoczność drogi - niezależnie od limitów prędkości": "Да, я еду настолько быстро, насколько мне обеспечена полная видимость дороги — независимо от ограничений скорости.",
+        "Jako kierujący pojazdem uczestniczyłeś w wypadku drogowym, w którym jest osoba zabita. Czy masz obowiązek pozostać na miejscu wypadku?": "В качестве водителя вы участвовали в дорожно-транспортном происшествии, в котором есть погибший. Обязаны ли вы остаться на месте происшествия?",
+        "Czy w tej sytuacji możesz wjechać na przejazd kolejowy jeżeli widzisz, że po drugiej stronie przejazdu nie ma miejsca do kontynuowania jazdy ?": "Можете ли вы в этой ситуации въехать на железнодорожный переезд, если видите, что по другую сторону переезда нет места для продолжения движения?",
+        "Czy w tej sytuacji masz pierwszeństwo przed pojazdem jadącym z przeciwnego kierunku w lewo ?": "Имеете ли вы в этой ситуации преимущество перед ТС, едущим навстречу налево?",
+        "Grozi to utknięciem na torach i stwarza poważne zagrożenie w ruchu kolejowym": "Это грозит застреванием на путях и создаёт серьёзную опасность в железнодорожном движении.",
+        "W przypadku niedostosowania prędkości do widoczności drogi rzeczywistość może brzydko zaskoczyć": "В случае несоответствия скорости видимости дороги реальность может неприятно удивить.",
+        "Trzeba wrócić na prawy pas po upewnieniu się, że nie utrudni się ruchu kierującemu pojazdem wyprzedzanym": "Нужно вернуться на правую полосу, убедившись, что не будет затруднено движение водителю обгоняемого транспортного средства.",
+        "Czy pieszy przechodzący przez jezdnię wykorzystując przejście sugerowane ma pierwszeństwo przed nadjeżdżającym pojazdem?": "Имеет ли пешеход, переходящий через проезжую часть, используя предлагаемое пешеходное переходное место, преимущество перед приближающимся ТС?",
+        "Czy w tej sytuacji powinieneś umożliwić pieszemu swobodne opuszczenie przejścia dla pieszych?": "Следует ли в этой ситуации дать пешеходу свободно покинуть пешеходный переход?",
+        "Tak, ale wyłącznie w obszarze zabudowanym": "Да, но исключительно в населенном пункте.",
+        "Czy każdy kierujący pojazdem ma obowiązek jechać z prędkością zapewniającą panowanie nad pojazdem ?": "Обязан ли каждый водитель ехать со скоростью, обеспечивающей контроль над ТС?",
+        "Tak, zawsze obowiązek dotyczy wszystkich kierujących pojazdami": "Да, это обязательство всегда касается всех водителей транспортных средств.",
+        "Pieszy ma pierwszeństwo tylko na oznakowanym przejściu dla pieszych": "Пешеход имеет преимущество только на обозначенном пешеходном переходе.",
+        "Czy w przedstawionej sytuacji kierujący pojazdami są obowiązani umożliwić zmianę pasa ruchu pojazdom znajdującym się na pasie zanikającym?": "Обязаны ли в представленной ситуации водители транспортных средств предоставить возможность смены полосы движения транспортным средствам, находящимся на сужающейся полосе?",
+        "Czy w tej sytuacji widząc pieszych idących po jezdni możesz użyć sygnału dźwiękowego ?": "Можешь ли ты в этой ситуации, видя пешеходов, идущих по проезжей части, использовать звуковой сигнал?",
+        "Czy kierującemu pojazdem zezwala się na ciągnięcie osoby korzystającej z urządzenia wspomagającego ruch?": "Разрешается ли водителю транспортного средства буксировать лицо, пользующееся устройством, облегчающим передвижение?",
+        "Czy powinieneś niezwłocznie przystąpić do zmiany pasa ruchu, jeśli zamierzasz skręcić w lewo na najbliższym skrzyżowaniu?": "Следует ли вам немедленно приступить к смене полосы движения, если вы намерены повернуть налево на ближайшем перекрестке?",
+        "Cofnie uprawnienie do kierowania pojazdami na okres 5 lat od dnia stwierdzenia tego zdarzenia": "Отменяет право управления транспортными средствами на срок 5 лет со дня установления этого события.",
+        "Znak uprzedza o wjeździe w odcinkowy pomiar prędkości na drodze": "Знак предупреждает о въезде на участок дороги с измерением средней скорости.",
+        "Czy masz prawo zaparkować w tym miejscu na moście?": "Вы имеете право припарковаться в этом месте на мосту?",
+        "Czy w tej sytuacji następnym sygnałem będzie sygnał czerwony?": "Будет ли следующий сигнал красным в этой ситуации?"
     }
 }
