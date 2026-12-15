@@ -143,6 +143,8 @@
             console.log("The user is logged out");
             registrationDate = null
             saveToCacheRegistrationDate(registrationDate)
+            // На этом же компьютере может войти другой пользователь
+            localStorage.removeItem('favorites')
         }
     }
 
@@ -230,35 +232,53 @@
         };
 
         chrome.runtime.sendMessage(requestData, response => {
-            if (response.success) {
+            if (response && response.success) {
                 callback(response.data);
             } else {
-                console.error('Error:', response.error);
+                console.error('Error:', response ? response.error : chrome.runtime.lastError);
                 onError();
             }
         });
     }
 
-    function sendTranslationFeedback(translation, endpoint) {
-        let switchState = loadFromCacheSwitchState()
-        localStorage.clear();
-        saveToCacheSwitchState(switchState)
-        saveToCacheRegistrationDate(registrationDate)
+    // Только свои ключи: остальное в localStorage принадлежит сайту
+    function clearTranslationCache() {
+        Object.keys(localStorage)
+            .filter(key => /^(translationCache|emojiFlagsCache)_/.test(key))
+            .forEach(key => localStorage.removeItem(key));
+    }
+
+    // После обновления расширения берём с сервера свежие переводы
+    function refreshCacheAfterUpdate() {
+        const version = chrome.runtime.getManifest().version;
+
+        if (localStorage.getItem('pj_cache_version') !== version) {
+            clearTranslationCache();
+            localStorage.setItem('pj_cache_version', version);
+        }
+    }
+
+    function sendTranslationFeedback(translation, endpoint, onError) {
+        clearTranslationCache();
 
         makeHttpRequest(endpoint, {text: translation}, function (result) {
-            console.log(endpoint + " " + translation + ": " + result);
-        });
+            if (result.error) {
+                console.error(endpoint + ': ' + result.error);
+                onError();
+            }
+        }, onError);
     }
 
-    function markTranslationAsIncorrect(translation) {
-        sendTranslationFeedback(translation, 'translations/markIncorrect');
+    function markTranslationAsIncorrect(translation, onError) {
+        sendTranslationFeedback(translation, 'translations/markIncorrect', onError);
     }
 
-    function markTranslationAsCorrect(translation) {
-        sendTranslationFeedback(translation, 'translations/markCorrect');
+    function markTranslationAsCorrect(translation, onError) {
+        sendTranslationFeedback(translation, 'translations/markCorrect', onError);
     }
 
-    function addHoverHint(element, text) {
+    // hint - значение или функция, которая его возвращает; по умолчанию показывается как текст
+    function addHoverHint(element, hint, createHintElement = null) {
         let hintElement = null;
         let watcher = null;
 
@@ -273,7 +293,8 @@
 
         element.onmouseenter = (e) => {
             hide();
-            hintElement = createTextHint(text, e.clientX + 10, e.clientY + 10);
+            const value = typeof hint === 'function' ? hint() : hint;
+            hintElement = (createHintElement || createTextHint)(value, e.clientX + 10, e.clientY + 10);
 
             // Если сайт сам сменил вопрос (вышло время), mouseleave не сработает
             watcher = setInterval(() => element.isConnected || hide(), 200);
@@ -307,8 +328,13 @@
             e.preventDefault();
             // После клика ссылка исчезает, и mouseleave уже не сработает
             hideHint();
-            span.innerHTML = ' ✅';
-            onClickHandler();
+            let result = itIsLike ? 'Спасибо, ваша оценка принята' : 'Перевод отклонён и будет заменён';
+            span.textContent = itIsLike ? ' ✅' : ' 🔄';
+            addHoverHint(span, () => result);
+            onClickHandler(() => {
+                result = 'Оценка не сохранилась. Обновите страницу и попробуйте ещё раз';
+                span.textContent = ' ⚠️';
+            });
         };
 
         span.appendChild(link);
@@ -353,19 +379,7 @@
             link.innerHTML = emojiNotAdded
         }
 
-        let hintElement;
-
-        link.onmouseover = (e) => {
-            hintElement = createTextHint(
-                hintText,
-                e.clientX + 10,
-                e.clientY + 10
-            );
-        };
-
-        link.onmouseout = () => {
-            if (hintElement) document.body.removeChild(hintElement);
-        };
+        addHoverHint(link, () => hintText);
 
         span.appendChild(link);
     }
@@ -506,17 +520,7 @@
             link.href = signsImagesBasePath + match[1].toUpperCase() + '.png';
             link.textContent = match[1];
 
-            let hintElement;
-
-            link.onmouseover = (e) => {
-                const mouseX = e.clientX + 10;
-                const mouseY = e.clientY + 10;
-                hintElement = createImgHint(link.href, mouseX, mouseY);
-            };
-
-            link.onmouseout = () => {
-                if (hintElement) document.body.removeChild(hintElement);
-            };
+            addHoverHint(link, link.href, createImgHint);
             element.appendChild(link);
 
             lastIndex = regex.lastIndex;
@@ -531,9 +535,9 @@
         const span = document.createElement('span');
 
         if (loadFromCacheEmojiFlag(translation)) {
-            createLikeOrDislikeEmojiLink(span, () => markTranslationAsCorrect(translation), true);
+            createLikeOrDislikeEmojiLink(span, onError => markTranslationAsCorrect(translation, onError), true);
             span.appendChild(document.createTextNode(' '));
-            createLikeOrDislikeEmojiLink(span, () => markTranslationAsIncorrect(translation), false);
+            createLikeOrDislikeEmojiLink(span, onError => markTranslationAsIncorrect(translation, onError), false);
         } else if (isApprovedInCache(translation)) {
             createApprovedMark(span);
         }
@@ -575,11 +579,19 @@
 
     function saveToCacheRegistrationDate(registrationDate) {
         console.log('Save the registration date: "' + registrationDate + '"');
-        localStorage.setItem('registration_date', registrationDate);
+
+        if (registrationDate) {
+            localStorage.setItem('registration_date', registrationDate);
+        } else {
+            localStorage.removeItem('registration_date');
+        }
     }
 
     function loadFromCacheRegistrationDate() {
-        return localStorage.getItem('registration_date');
+        const date = localStorage.getItem('registration_date');
+
+        // Прежние версии записывали для гостя строку "null"
+        return date === 'null' ? null : date;
     }
 
     function saveTranslateToCache(original, translate) {
@@ -633,7 +645,7 @@
             callbacks.forEach(waiting => waiting(...result));
         };
 
-        makeHttpRequest('translations/get', {text: text}, function (result) {
+        const request = attempt => makeHttpRequest('translations/get', {text: text}, function (result) {
             if (result.translation && result.translation.trim() !== '') {
                 saveTranslateToCache(text, result.translation);
                 saveToCacheEmojiFlag(result.translation, !result.approved);
@@ -642,7 +654,16 @@
                 console.log('Invalid translation received for: ' + text);
                 finish('Ошибка: не получилось перевести.', false);
             }
-        }, () => pendingTranslations.delete(text));
+        }, () => {
+            // Сервер недоступен: повторяем через 3, 6, 12 и 24 секунды
+            if (attempt < 4) {
+                setTimeout(() => request(attempt + 1), 3000 * 2 ** attempt);
+            } else {
+                pendingTranslations.delete(text);
+            }
+        });
+
+        request(0);
     }
 
     // document и Shadow DOM компонентов сайта: обычный querySelectorAll внутрь них не заглядывает
@@ -792,26 +813,29 @@
         addNotice(header, text, link, flagLink ? flagLink.href : '/');
     }
 
-    // Обучение на сайте работает только после входа
+    // Обучение и избранное работают только после входа, поэтому напоминаем о нём на всех страницах
     function addLoginNotice() {
         const header = document.querySelector('.site-header');
 
-        if (!header || !/^\/prawo-jazdy\/nauka\/?$/.test(location.pathname) || isLoggedIn() || header.querySelector('.pj-notice')) {
+        if (!header || isLoggedIn() || header.querySelector('.pj-notice')) {
             return;
         }
 
-        addNotice(header, 'Чтобы заниматься с расширением, войдите в свой аккаунт на teoria.pl.', 'Войти', '/zaloguj');
+        addNotice(header, 'Чтобы заниматься с расширением, войдите в свой аккаунт на teoria.pl.', 'Войти', location.pathname === '/zaloguj' ? null : '/zaloguj');
     }
 
     function addNotice(header, text, linkText, url) {
         const notice = document.createElement('div');
         notice.className = ownNodeClass + ' pj-notice';
-        notice.append(text + ' ');
+        notice.append(text);
 
-        const button = document.createElement('a');
-        button.href = url;
-        button.textContent = linkText;
-        notice.appendChild(button);
+        // На самой странице входа кнопка не нужна: она вела бы на эту же страницу
+        if (url) {
+            const button = document.createElement('a');
+            button.href = url;
+            button.textContent = linkText;
+            notice.append(' ', button);
+        }
 
         header.prepend(notice);
     }
@@ -877,7 +901,8 @@
 
     function setFavorites(result) {
         if (result.error === null && typeof result.favorites === 'object' && result.favorites !== null) {
-            favoritesObject = result.favorites;
+            // Пустой список PHP отдаёт как массив
+            favoritesObject = {...result.favorites};
             saveFavoritesToCache(favoritesObject)
             console.log('Favorites loaded successfully from API:', Object.keys(favoritesObject));
         } else {
@@ -1062,6 +1087,7 @@
     ];
 
     if (!foreignLanguage) {
+        refreshCacheAfterUpdate()
         loadRegistrationDateAndFavorites()
     }
 
