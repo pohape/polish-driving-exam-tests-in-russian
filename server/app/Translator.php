@@ -33,7 +33,7 @@ class Translator extends Base
 
         $prompt = 'Фрагмент для перевода: "' . $userData . '"';
         $model = getenv('OPENAI_MODEL') ?: env('OPENAI_MODEL') ?: 'gpt-6-luna';
-        $reasoningEffort = getenv('OPENAI_REASONING_EFFORT') ?: env('OPENAI_REASONING_EFFORT') ?: 'low';
+        $reasoningEffort = getenv('OPENAI_REASONING_EFFORT') ?: env('OPENAI_REASONING_EFFORT') ?: 'medium';
         $maxCompletionTokens = getenv('OPENAI_MAX_COMPLETION_TOKENS') ?: env('OPENAI_MAX_COMPLETION_TOKENS');
         $data = [
             'model' => $model,
