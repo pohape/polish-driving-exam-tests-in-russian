@@ -258,29 +258,50 @@
         sendTranslationFeedback(translation, 'translations/markCorrect');
     }
 
-    function createLikeOrDislikeEmojiLink(span, onClickHandler, itIsLike = true) {
-        const link = document.createElement('a');
-        link.href = '#';
-        link.className = 'pj-icon-link';
-        link.innerHTML = itIsLike ? ' 👍' : ' 👎';
-
+    function addHoverHint(element, text) {
         let hintElement = null;
-        const hideHint = () => {
+        let watcher = null;
+
+        const hide = () => {
+            clearInterval(watcher);
+
             if (hintElement) {
                 hintElement.remove();
                 hintElement = null;
             }
         };
 
-        link.onmouseenter = (e) => {
-            hideHint();
-            hintElement = createTextHint(
-                itIsLike ? 'Пометить перевод как качественный' : 'Пометить перевод как некачественный',
-                e.clientX + 10,
-                e.clientY + 10
-            );
+        element.onmouseenter = (e) => {
+            hide();
+            hintElement = createTextHint(text, e.clientX + 10, e.clientY + 10);
+
+            // Если сайт сам сменил вопрос (вышло время), mouseleave не сработает
+            watcher = setInterval(() => element.isConnected || hide(), 200);
         };
-        link.onmouseleave = hideHint;
+        element.onmouseleave = hide;
+
+        return hide;
+    }
+
+    function createApprovedMark(span) {
+        const mark = document.createElement('span');
+        mark.className = 'pj-approved';
+        mark.textContent = '✅';
+        addHoverHint(mark, 'Перевод проверен экспертом ПДД');
+
+        span.append(' ', mark);
+    }
+
+    function createLikeOrDislikeEmojiLink(span, onClickHandler, itIsLike = true) {
+        const link = document.createElement('a');
+        link.href = '#';
+        link.className = 'pj-icon-link';
+        link.innerHTML = itIsLike ? ' 👍' : ' 👎';
+
+        const hideHint = addHoverHint(
+            link,
+            itIsLike ? 'Пометить перевод как качественный' : 'Пометить перевод как некачественный'
+        );
 
         link.onclick = (e) => {
             e.preventDefault();
@@ -513,8 +534,8 @@
             createLikeOrDislikeEmojiLink(span, () => markTranslationAsCorrect(translation), true);
             span.appendChild(document.createTextNode(' '));
             createLikeOrDislikeEmojiLink(span, () => markTranslationAsIncorrect(translation), false);
-        } else {
-            span.innerHTML = ' ✅';
+        } else if (isApprovedInCache(translation)) {
+            createApprovedMark(span);
         }
 
         element.classList.add('translation');
@@ -537,6 +558,10 @@
 
     function loadFromCacheEmojiFlag(translate) {
         return localStorage.getItem(getCacheKeyForEmojiFlags(translate)) === '1';
+    }
+
+    function isApprovedInCache(translate) {
+        return localStorage.getItem(getCacheKeyForEmojiFlags(translate)) === '0';
     }
 
     function saveToCacheSwitchState(isItEnabled) {
@@ -949,6 +974,9 @@
     }
     .learning-section-card__toggle .pj-ui {
         padding-left: 23px;
+    }
+    .pj-approved {
+        cursor: help;
     }
     .pj-notice {
         padding: 10px 20px;
