@@ -22,18 +22,18 @@
 <table>
   <tr>
     <td>
-      <img src="https://raw.githubusercontent.com/pohape/teoria_pl_tests_translate/main/images/screenshots/1.png" alt="Скриншот 1" width="400">
+      <img src="https://raw.githubusercontent.com/pohape/polish-driving-exam-tests-in-russian/main/images/store/1-znaki-1280x800.png" alt="Картинка знака при наведении мышки" width="400">
     </td>
     <td>
-      <img src="https://raw.githubusercontent.com/pohape/teoria_pl_tests_translate/main/images/screenshots/3.png" alt="Скриншот 3" width="400">
+      <img src="https://raw.githubusercontent.com/pohape/polish-driving-exam-tests-in-russian/main/images/store/2-tumbler-1280x800.png" alt="Переключатель перевода" width="400">
     </td>
   </tr>
   <tr>
     <td>
-      <img src="https://raw.githubusercontent.com/pohape/teoria_pl_tests_translate/main/images/screenshots/4.png" alt="Скриншот 4" width="400">
+      <img src="https://raw.githubusercontent.com/pohape/polish-driving-exam-tests-in-russian/main/images/store/3-perevod-1280x800.png" alt="Перевод вопросов и ответов" width="400">
     </td>
     <td>
-      <img src="https://raw.githubusercontent.com/pohape/teoria_pl_tests_translate/main/images/screenshots/2.png" alt="Скриншот 2" width="400">
+      <img src="https://raw.githubusercontent.com/pohape/polish-driving-exam-tests-in-russian/main/images/store/5-izbrannye-1280x800.png" alt="Избранные вопросы" width="400">
     </td>
   </tr>
 </table>
@@ -44,12 +44,12 @@
 
 ### Памятка по вопросам, связанным с детским креслом
 
-![Памятка по вопросам связанным с детским креслом](https://raw.githubusercontent.com/pohape/teoria_pl_tests_translate/main/images/notatki/fotelik.png)
+![Памятка по вопросам связанным с детским креслом](https://raw.githubusercontent.com/pohape/polish-driving-exam-tests-in-russian/main/images/notatki/fotelik.png)
 
 ### Необходимые слова и выражения для езды с инструктором
 
-[Скачать PDF](https://raw.githubusercontent.com/pohape/teoria_pl_tests_translate/main/jazda.pdf)
-![Шпаргалка необходимых слов и выражений для езды с инструктором](https://raw.githubusercontent.com/pohape/teoria_pl_tests_translate/main/images/notatki/jazda.png)
+[Скачать PDF](https://raw.githubusercontent.com/pohape/polish-driving-exam-tests-in-russian/main/jazda.pdf)
+![Шпаргалка необходимых слов и выражений для езды с инструктором](https://raw.githubusercontent.com/pohape/polish-driving-exam-tests-in-russian/main/images/notatki/jazda.png)
 
 ---
 
@@ -64,8 +64,11 @@
 
 1. Установите расширение из Chrome Web Store.
    [Установить](https://chromewebstore.google.com/detail/olnagfdebaldcljodoadkjoopgfphhpf)
-2. Откройте **https://www.teoria.pl/prawo-jazdy/testy** — перевод включится автоматически.
-3. Используйте тумблер, чтобы скрывать/показывать перевод. Ставьте ⭐ на сложных вопросах.
+2. Нажмите на иконку расширения или откройте **https://www.teoria.pl/prawo-jazdy/nauka**.
+3. Войдите в свой аккаунт на teoria.pl (регистрация бесплатная) и выберите раздел — перевод включится автоматически.
+4. Используйте тумблер, чтобы скрывать/показывать перевод. Отмечайте сложные вопросы звездой ⭐ — они попадут в «Избранные», и к ним можно будет вернуться позже.
+
+Пробный экзамен: https://www.teoria.pl/prawo-jazdy/testy
 
 Поддерживаются Chrome и другие браузеры на основе Chromium (Edge, Opera, Яндекс Браузер и так далее).
 
@@ -74,7 +77,7 @@
 ## Советы по использованию
 
 - Хотите быстро скрыть перевод и проверить себя на оригинале — используйте тумблер.
-- Сомневаетесь в корректности формулировки — отметьте «некорректно», модель доучится.
+- Сомневаетесь в корректности формулировки — нажмите 👎, и перевод будет заменён. Зелёная галочка ✅ означает, что перевод уже проверен.
 - «Избранные» работают только при входе в аккаунт teoria.pl — это осознанная защита от смешения списков разных учеников.
 
 ---
@@ -85,7 +88,7 @@
 Проверьте, что вы на домене `teoria.pl`, обновите страницу. Если сайт внезапно поменял верстку, расширению может понадобиться обновление.
 
 **Нужно ли создавать учетную запись?**
-Для перевода — нет. Для «Избранных» — да, вы должны быть авторизованы на teoria.pl.
+Для перевода — нет. Для обучения по разделам и «Избранных» — да, вы должны быть авторизованы на teoria.pl.
 
 **Работает ли офлайн?**
 Нет. Для перевода требуется доступ к API.
