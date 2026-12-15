@@ -77,6 +77,8 @@
         // контакты фирмы, Facebook, плашка о cookie
         '.mail-us-wrapper',
         '.society-like',
+        // удаление аккаунта на странице "Moje konto"
+        '.my-account-v2__danger',
         '.cc_banner-wrapper',
         // рекламные тексты вокруг теста и обучения (кроме блока с приглашением войти)
         '.mode-shell-v2__hero',
@@ -341,8 +343,8 @@
     }
 
     function createFavoritesEmojiLink(span, text) {
-        const titleAdd = 'Добавить в список сложных';
-        const titleRemove = 'Убрать из списка сложных';
+        const titleAdd = 'Добавить в избранные, чтобы вернуться к вопросу позже и повторить его';
+        const titleRemove = 'Убрать из избранных';
         const emojiAdded = ' ⭐ ';
         const emojiNotAdded = ' ☆ ';
 
@@ -373,7 +375,7 @@
                 }
             };
         } else {
-            hintText = 'Для добавления вопроса в "избранные" нужно зарегистрироваться и авторизоваться на этом сайте (никакие личные данные никуда не передаются, в плагине для ведения списка избранных вопросов используется только обезличенный идентификатор вашего аккаунта)'
+            hintText = 'Чтобы добавить вопрос в избранные и повторить его позже, нужно зарегистрироваться и авторизоваться на этом сайте (никакие личные данные никуда не передаются, в плагине для ведения списка избранных вопросов используется только обезличенный идентификатор вашего аккаунта)'
             link.href = '/zaloguj'
             link.target = '_blank'
             link.innerHTML = emojiNotAdded
@@ -813,15 +815,29 @@
         addNotice(header, text, link, flagLink ? flagLink.href : '/');
     }
 
-    // Обучение и избранное работают только после входа, поэтому напоминаем о нём на всех страницах
-    function addLoginNotice() {
+    // Гостю напоминаем о входе (без него не работают обучение и избранное), вошедшему предлагаем учиться
+    function addStudyNotice() {
         const header = document.querySelector('.site-header');
 
-        if (!header || isLoggedIn() || header.querySelector('.pj-notice')) {
+        if (!header || header.querySelector('.pj-notice')) {
             return;
         }
 
-        addNotice(header, 'Чтобы заниматься с расширением, войдите в свой аккаунт на teoria.pl.', 'Войти', location.pathname === '/zaloguj' ? null : '/zaloguj');
+        if (!isLoggedIn()) {
+            addNotice(
+                header,
+                'Чтобы заниматься с расширением, войдите в свой аккаунт на teoria.pl.',
+                'Войти',
+                location.pathname === '/zaloguj' ? null : '/zaloguj'
+            );
+        } else if (!/^\/prawo-jazdy\/nauka(\/|$)/.test(location.pathname)) {
+            addNotice(
+                header,
+                'Учите вопросы по темам с переводом на русский.',
+                'Перейти к изучению',
+                'https://www.teoria.pl/prawo-jazdy/nauka'
+            );
+        }
     }
 
     function addNotice(header, text, linkText, url) {
@@ -922,40 +938,76 @@
         });
     }
 
+    function createElement(tag, className, text = '') {
+        const element = document.createElement(tag);
+        element.className = className;
+        element.textContent = text;
+
+        return element;
+    }
+
     function createFavoriteQuestionsElement(favorites) {
-        const container = document.createElement('div');
-        container.className = 'row'
-        container.appendChild(document.createElement('br'));
-        container.appendChild(document.createElement('br'));
-        container.appendChild(document.createElement('br'));
+        const questions = Object.keys(favorites);
+        const box = createElement('section', ownNodeClass + ' pj-favorites');
 
-        const header = document.createElement('h2');
-        header.textContent = 'Мои избранные вопросы';
-        container.appendChild(header);
-        container.appendChild(document.createElement('br'));
+        box.append(
+            createElement('h2', 'pj-favorites__title', '⭐ Избранные вопросы'),
+            createElement(
+                'p',
+                'pj-favorites__lead',
+                questions.length
+                    ? 'Вопросы, которые вы отметили звездой. Возвращайтесь к ним, чтобы повторить.'
+                    : 'Здесь пока пусто. Нажмите на звезду ☆ рядом с вопросом, чтобы вернуться к нему позже и повторить.'
+            )
+        );
 
-        Object.keys(favorites).forEach(question => {
-            const questionHeader = document.createElement('h3');
-            questionHeader.textContent = question;
-            container.appendChild(questionHeader);
+        questions.forEach(question => box.appendChild(createFavoriteQuestionCard(question, favorites[question])));
 
-            const list = document.createElement('ol');
-            favorites[question].forEach(id => {
-                const listItem = document.createElement('li');
-                const link = document.createElement('a');
-                link.href = `https://www.teoria.pl/pytania-na-prawo-jazdy-z-odpowiedziami/,${id}`;
-                link.textContent = id;
-                link.target = '_blank';
-                listItem.appendChild(link);
-                list.appendChild(listItem);
-            });
-            container.appendChild(list);
+        // Внутри карточки "Moje konto"; если вёрстка сайта изменится, то перед подвалом
+        const shell = document.querySelector('.my-account-v2__shell');
+
+        if (shell) {
+            shell.appendChild(box);
+        } else {
+            document.body.insertBefore(box, document.querySelector('body > footer'));
+        }
+    }
+
+    function createFavoriteQuestionCard(question, ids) {
+        const card = createElement('article', 'pj-favorite');
+        const star = createElement('button', 'pj-favorite__star', '⭐');
+        const text = createElement('div', 'pj-favorite__text');
+        const translation = createElement('div', 'pj-favorite__translation');
+        const actions = createElement('div', 'pj-favorite__actions');
+        let added = true;
+
+        star.type = 'button';
+        addHoverHint(star, () => added ? 'Убрать из избранных' : 'Вернуть в избранные');
+
+        // Карточка остаётся на месте до обновления страницы, чтобы случайный клик можно было отменить
+        star.onclick = () => {
+            added = !added;
+            star.textContent = added ? '⭐' : '☆';
+            card.classList.toggle('pj-favorite--removed', !added);
+            ids.forEach(id => added ? addToFavoritesIfNotPresent(question, String(id)) : removeFromFavorites(question, String(id)));
+        };
+
+        translateText(question, translated => {
+            translation.textContent = translated;
+        });
+        text.append(createElement('div', 'pj-favorite__original', question), translation);
+
+        // Один и тот же текст бывает у нескольких вопросов с разными фото и видео
+        ids.forEach((id, index) => {
+            const link = createElement('a', 'pj-favorite__link', ids.length > 1 ? 'Повторить № ' + (index + 1) : 'Повторить');
+            link.href = `https://www.teoria.pl/pytania-na-prawo-jazdy-z-odpowiedziami/,${id}`;
+            link.target = '_blank';
+            actions.appendChild(link);
         });
 
-        const container2 = document.createElement('div');
-        container2.className = 'container'
-        container2.appendChild(container);
-        document.body.insertBefore(container2, document.querySelector('body > footer'));
+        card.append(star, text, actions);
+
+        return card;
     }
 
     const styles = `
@@ -1023,6 +1075,91 @@
         text-decoration: none !important;
         white-space: nowrap;
     }
+    .pj-favorites {
+        margin-top: 1.75rem;
+    }
+    .pj-favorites__title {
+        margin: 0;
+        color: #7a5518;
+        font-size: 1.6rem;
+        font-weight: 800;
+    }
+    .pj-favorites__lead {
+        margin: 0.6rem 0 1.25rem;
+        color: #6f5b39;
+        line-height: 1.6;
+    }
+    .pj-favorite {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-top: 0.9rem;
+        padding: 1.1rem 1.35rem;
+        border: 1px solid rgba(220, 197, 154, 0.72);
+        border-left: 5px solid #f5a623;
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: rgba(122, 85, 24, 0.06) 0 12px 26px;
+    }
+    .pj-favorite--removed {
+        border-left-color: #d9d2c5;
+    }
+    .pj-favorite--removed .pj-favorite__text {
+        opacity: 0.45;
+    }
+    .pj-favorite__star {
+        flex: none;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: #f5a623;
+        font-size: 1.5rem;
+        line-height: 1;
+        cursor: pointer;
+    }
+    .pj-favorite__text {
+        flex: 1 1 auto;
+        min-width: 0;
+        line-height: 1.5;
+    }
+    .pj-favorite__original {
+        color: #5f5138;
+    }
+    .pj-favorite__translation {
+        margin-top: 0.2rem;
+        color: #24344f;
+        font-weight: 700;
+    }
+    .pj-favorite__actions {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    .pj-favorite__link, .pj-favorite__link:visited, .pj-favorite__link:hover {
+        padding: 0.6rem 1.3rem;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #4f85ca 0%, #3f72b2 100%);
+        color: #fff;
+        font-weight: 800;
+        text-align: center;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+    .pj-favorite__link:hover {
+        filter: brightness(1.08);
+    }
+    @media (max-width: 767px) {
+        .pj-favorite {
+            flex-wrap: wrap;
+        }
+        .pj-favorite__text {
+            flex-basis: calc(100% - 3.5rem);
+        }
+        .pj-favorite__actions {
+            width: 100%;
+        }
+    }
     @keyframes blink {
         50% { opacity: 0; }
     }
@@ -1081,7 +1218,7 @@
         removePrivacyNotice,
         processTranslations,
         translateInterface,
-        addLoginNotice,
+        addStudyNotice,
         acceptConsent,
         improveMedia
     ];

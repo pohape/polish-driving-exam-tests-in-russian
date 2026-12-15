@@ -16,6 +16,11 @@ class FavoritesManager extends Base
 
     public function add($questionOrId, string $regDate): bool
     {
+        return $this->exclusively(fn() => $this->addUnlocked($questionOrId, $regDate));
+    }
+
+    private function addUnlocked($questionOrId, string $regDate): bool
+    {
         $favorites = $this->load();
         $questions = $this->load($this->questionsFilename);
 
@@ -62,6 +67,11 @@ class FavoritesManager extends Base
     }
 
     public function remove($questionOrId, string $regDate): bool
+    {
+        return $this->exclusively(fn() => $this->removeUnlocked($questionOrId, $regDate));
+    }
+
+    private function removeUnlocked($questionOrId, string $regDate): bool
     {
         $favorites = $this->load();
 
