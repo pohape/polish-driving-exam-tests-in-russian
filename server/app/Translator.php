@@ -81,13 +81,33 @@ class Translator extends Base
         );
     }
 
+    /**
+     * Пояснение, которое пользователь видит после перевода. В базе не хранится.
+     * Определения: Prawo o ruchu drogowym, art. 2 pkt 42b i 42c.
+     */
+    private static function getExplanation(string $original): string
+    {
+        // Только само понятие "czterokołowiec", а не прилагательное "czterokołowy"
+        if (!preg_match('/czterokołow(iec|c)/iu', $original)) {
+            return '';
+        }
+
+        $explanation = '"czterokołowiec" - собственная масса до 400 кг в случае перевозки людей и до 550 кг в случае перевозки грузов';
+
+        if (stripos($original, 'lekk') !== false) {
+            $explanation .= ', "czterokołowiec lekki" - это собственная масса до 350 кг и скорость до 45 км/ч';
+        }
+
+        return ' (' . $explanation . ')';
+    }
+
     private function findOriginalByTranslation(string $translation)
     {
-        $translations = $this->load();
-        $original = array_search($translation, $translations['not_approved']);
-
-        if ($original) {
-            return [$original, false];
+        foreach ($this->load()['not_approved'] as $original => $stored) {
+            // Расширение присылает текст в том виде, в каком его показало: вместе с пояснением
+            if ($translation === $stored || $translation === $stored . self::getExplanation((string) $original)) {
+                return [(string) $original, $stored];
+            }
         }
 
         return null;
@@ -110,7 +130,7 @@ class Translator extends Base
             ));
         }
 
-        $this->saveToTranslations($original[0], $translation, $type);
+        $this->saveToTranslations($original[0], $original[1], $type);
 
         return true;
     }
@@ -325,20 +345,7 @@ class Translator extends Base
         }
 
         if (!empty($result['translation'])) {
-            $additional = '';
-
-            if (stripos($original, 'zterokoł')) {
-                $additional .= '"czterokołowec" - масса до 400 кг в случае перевозки людей и масса до 550 кг в случае перевозки грузов';
-
-                if (stripos($original, 'lekk')) {
-                    $additional .= ', "czterokołowec lekki" - это масса до 350 кг и скорость до 45 км/ч';
-                }
-            }
-
-            if ($additional) {
-                $result['approved'] = true;
-                $result['translation'] .= ' (' . $additional . ')';
-            }
+            $result['translation'] .= self::getExplanation($original);
         }
 
         return $result;

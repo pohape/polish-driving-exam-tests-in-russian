@@ -28,8 +28,6 @@ This extension helps users study driving theory on teoria.pl by adding Russian t
 
 6) Permissions Justification
 - Host permissions: teoria.pl (to modify pages and show translations) and jazda.dobroedelo39.ru (to call the API).
-- storage: to cache translations, save UI preferences, and store Favorites.
-- webNavigation: to detect page changes on teoria.pl and re-apply translations on dynamic navigation.
 
 7) Data Sharing and Selling
 - We do not sell user data.
@@ -84,8 +82,6 @@ This extension helps users study driving theory on teoria.pl by adding Russian t
 
 6) Обоснование разрешений
 - Доступ к хостам: teoria.pl (модификация страниц и показ переводов) и jazda.dobroedelo39.ru (вызовы API).
-- storage: кэш переводов, настройки интерфейса, «Избранные».
-- webNavigation: определение переходов на teoria.pl и повторное применение перевода при динамической навигации.
 
 7) Передача и продажа данных
 - Мы не продаем данные пользователей.
